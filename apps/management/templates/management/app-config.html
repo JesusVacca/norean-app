@@ -1,0 +1,44 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <div class="card__form card__form-sm card">
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+        >
+            <h2 class="title text--center">Configuraciones del sistema</h2>
+            {% csrf_token %}
+            {% if form.instance.site_logo %}
+            <div class="form__group">
+                <img
+                        src="{{ form.instance.site_logo.url }}"
+                        alt="Vista previa del logo del sistema"
+                        class="form__logo"
+                >
+            </div>
+            {% endif %}
+
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="id_site_name">Nombre del sitio web</label>
+                    {{ form.site_name }}
+                </div>
+                <div>
+                    <label class="form__label" for="id_site_description">Breve descripcción</label>
+                    {{ form.site_description }}
+                </div>
+            </div>
+
+            <div class="form__group">
+                <label class="form__label" for="id_maintenance_mode">Modo mantenimiento</label>
+                {{ form.maintenance_mode }}
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_items_per_page">Número de filas para las tablas</label>
+                {{ form.items_per_page }}
+            </div>
+
+            <button class="button button-lg" type="submit" data-width="1">Guardar cambios</button>
+        </form>
+    </div>
+
+{% endblock content %}

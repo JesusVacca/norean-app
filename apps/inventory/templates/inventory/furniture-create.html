@@ -1,0 +1,46 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <a href="{% url 'management:inventory:furnitures' %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        Volver atrás
+    </a>
+    <div class="card card__form card__form-sm">
+        <form method="POST">
+            <h2 class="title text--center">{% if is_updated %}Actualizar{% else %}Crear{% endif %} mobiliario </h2>
+            {% csrf_token %}
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="id_furniture_type" data-required="True">Tipo de mobiliario</label>
+                    {{ form.category }}
+                </div>
+                {% if not form.instance.pk %}
+                <div>
+                    <label class="form__label" for="id_quantity">Número de mobiliarios a crear</label>
+                    {{ form.quantity }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="d_class_room" data-required="True">Ubicación</label>
+                    {{ form.location }}
+                </div>
+                <div>
+                    <label class="form__label" for="id_status" data-required="True">Estado</label>
+                    {{ form.status }}
+                </div>
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_assigned_to">Responsable</label>
+                {{ form.assigned_to }}
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_observations">Observaciones</label>
+                {{ form.observations }}
+            </div>
+            <button type="submit" class="button button-lg">
+                {% if is_updated %}Actualizar{% else %}Guardar{% endif %}
+            </button>
+        </form>
+    </div>
+{% endblock content %}

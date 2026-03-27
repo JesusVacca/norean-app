@@ -1,0 +1,208 @@
+{% load static %}
+{% load common_extras %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <title>
+        {% block title %}
+            Pabel Admin
+        {% endblock title %}
+    </title>
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <aside class="sidebar" id="sidebar" role="complementary" aria-label="Menú lateral">
+        <!-- Botón de colapsar -->
+        <button type="button" class="sidebar__button" id="sidebar-button" aria-label="Colapsar menú">
+        <i class="bi bi-caret-left" aria-hidden="true"></i>
+        </button>
+
+        <!-- Encabezado del panel -->
+        <header class="sidebar__header">
+        <img
+                src="{% static 'image/logo.png' %}"
+                onerror="this.src='{% static 'image/icon.svg' %}'"
+                alt="Logo de la aplicación"
+        />
+        <div class="content__header">
+          <h1 translate="no">{{ site_name }}</h1>
+          <p translate="no">{{ site_description }}</p>
+        </div>
+        </header>
+
+        <!-- Navegación -->
+        <nav class="sidebar__menu__container" role="navigation" aria-label="Menú principal">
+        <ul class="menu">
+
+          <!-- Ítem: Dashboard -->
+          <li class="menu__item">
+            <a href="{% url 'management:dashboard' %}" class="menu__link">
+              <i class="bi bi-grid" aria-hidden="true"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+
+          <!-- Ítem: Usuarios y perfiles -->
+        {% if user|can_view_any_member %}
+          <li class="menu__item menu-item-dropdowm">
+            <a href="#" class="menu__link" aria-expanded="false">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <span>Usuarios y perfiles</span>
+              <i class="bi bi-caret-down" aria-hidden="true"></i>
+            </a>
+            <ul class="sub__menu">
+            {% if user|has_perm:'listar_usuario' %}
+              <li class="sub-menu-item">
+                <a href="{% url 'management:members:member-list' %}" class="sub-menu-link">Usuarios</a>
+              </li>
+            {% endif %}
+            {% if user|has_perm:'listar_perfil_docente' %}
+              <li class="sub-menu-item">
+                <a href="{% url 'management:members:teacher-profile' %}" class="sub-menu-link">Perfil de docente</a>
+              </li>
+            {% endif %}
+            {% if user|has_perm:'listar_perfil_estudiante' %}
+              <li class="sub-menu-item">
+                <a href="{% url 'management:members:student-profile' %}" class="sub-menu-link">Perfil de estudiantes</a>
+              </li>
+            {% endif %}
+            </ul>
+          </li>
+        {% endif %}
+
+        {% if user|has_perm:'listar_aula' %}
+            <li class="menu__item">
+            <a href="{% url 'management:classrooms:classrooms-list' %}" class="menu__link">
+              <i class="bi bi-houses" aria-hidden="true"></i>
+              <span>Aulas</span>
+            </a>
+          </li>
+        {% endif %}
+
+
+        {% if user|has_perm:'listar_mueble' or user|has_perm:'listar_dispositivo' or user|has_perm:'listar_item_inventario' %}
+          <!-- Ítem: Inventario -->
+          <li class="menu__item menu-item-dropdowm">
+            <a href="#" class="menu__link" aria-expanded="false">
+              <i class="bi bi-boxes" aria-hidden="true"></i>
+              <span>Inventario</span>
+              <i class="bi bi-caret-down" aria-hidden="true"></i>
+            </a>
+            <ul class="sub__menu">
+            {% if user|has_perm:'listar_mueble' %}
+              <li class="sub__menu__item">
+                <a href="{% url 'management:inventory:furnitures' %}" class="sub-menu-link">Mobiliarios</a>
+              </li>
+            {% endif %}
+                {% if user|has_perm:'listar_dispositivo' %}
+              <li class="sub__menu__item">
+                <a href="{% url 'management:inventory:electronics' %}" class="sub-menu-link">Aparatos electrónicos</a>
+              </li>
+                {% endif %}
+                {% if user|has_perm:'listar_item_inventario' %}
+                <li class="sub__menu__item">
+                    <a href="{% url 'management:inventory:furniture-types' %}" class="sub-menu-link">Categoría inventario</a>
+                </li>
+                {% endif %}
+            </ul>
+          </li>
+        {% endif %}
+        {% if user|has_perm:'listar_usuario' %}
+            <li class="menu__item">
+            <a href="{% url 'management:inventory:assignments' %}" class="menu__link">
+                <i class="bi bi-easel2"></i>
+              <span>Asignaciones</span>
+            </a>
+          </li>
+        {% endif %}
+            {% if user|has_perm:'' %}
+           <li class="menu__item">
+            <a href="{% url 'management:role-list' %}" class="menu__link">
+              <i class="bi bi-person-gear" aria-hidden="true"></i>
+              <span>Roles y permisos</span>
+            </a>
+          </li>
+            {% endif %}
+        {% if user|has_perm:'listar_reporte' %}
+            <li class="menu__item">
+            <a href="{% url 'management:reports:report-list' %}" class="menu__link">
+            <i class="bi bi-graph-up-arrow"></i>
+              <span>Reportes</span>
+            </a>
+          </li>
+        {% endif %}
+        {% if user|has_perm:'ver_configuracion' %}
+            <li class="menu__item">
+            <a href="{% url 'management:app-config' %}" class="menu__link">
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              <span>Configuración del sistema</span>
+            </a>
+          </li>
+        {% endif %}
+        </ul>
+        </nav>
+        {% if user.is_authenticated %}
+            {% with member=user %}
+                <footer class="sidebar__footer" title="Breve descipción del usuario">
+                <div class="profile__avatar">
+                    {{ member.first_name.0|upper }}
+                </div>
+                <a href="{% url 'authentication:my-profile' %}" class="profile__data">
+                    <div class="profile__name">{{ member.first_name }}</div>
+                    <div class="profile__email">{{ member.email }}</div>
+                </a>
+                <a href="{% url 'authentication:logout' %}" class="profile__icon" title="Cerrar la sesión">
+                    <i class="bi bi-box-arrow-left"></i>
+                </a>
+                </footer>
+            {% endwith %}
+        {% endif %}
+    </aside>
+    {% endif %}
+    <main class="main__container" id="mainContainer">
+        {% block content %}
+        {% endblock content %}
+        {% include 'components/custom_toast.html' with toast_data=toast_data %}
+    </main>
+<script src="{% static 'scripts/base.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    window.addEventListener("DOMContentLoaded", function() {
+      const canvas = document.querySelectorAll("canvas");
+      canvas.forEach((canva)=>{
+            canva.removeAttribute("width");
+            canva.removeAttribute("height");
+      })
+    });
+</script>
+{% if messages %}
+<script>
+    const MESSAGES = [
+        {% for message in messages %}
+            {
+                message: `{{ message|escapejs }}`,
+                level: `{{ message.level_tag|escapejs }}`
+            }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    function showAlert(messages, index = 0) {
+        if (index >= messages.length) return;
+        Swal.fire({
+            title: messages[index].level.toUpperCase(),
+            icon: messages[index].level,
+            text: messages[index].message,
+            timer:6000
+        }).then(() => showAlert(messages, index + 1));
+    }
+    showAlert(MESSAGES);
+</script>
+{% endif %}
+{% block scripts %}
+{% endblock scripts %}
+</body>
+
+</html>

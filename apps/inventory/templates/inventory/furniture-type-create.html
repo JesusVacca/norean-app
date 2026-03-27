@@ -1,0 +1,40 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <a href="{% url 'management:inventory:furniture-types' %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        Volver atrás
+    </a>
+    <div class="card card__form card__form-sm">
+        <form method="POST">
+            <h2 class="title text--center">{% if is_updated %}Actualizar{% else %}Crear{% endif %} categoría de inventario </h2>
+            {% csrf_token %}
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="id_name" data-required="True">Nombre de la categoría</label>
+                    <input
+                            class="form__input"
+                            type="text"
+                            name="name"
+                            id="id_name"
+                            placeholder="Ej: Mesa, Silla, Laptos, TV, etc"
+                            value="{% if form.instance %}{{ form.instance.name }}{% endif %}"
+                            required
+                    >
+                </div>
+                <div>
+                    <label class="form__label" for="id_item_type" data-required="True">Categoria</label>
+                    <select class="form__input" id="id_item_type" name="item_type" required>
+                        {% for value, label in form.item_type.field.choices %}
+                            <option value="{{ value }}" {% if form.item_type.value == value %}selected{% endif %}>
+                              {{ label }}
+                            </option>
+                      {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="button button-lg">
+                {% if is_updated %}Actualizar{% else %}Guardar{% endif %}
+            </button>
+        </form>
+    </div>
+{% endblock content %}

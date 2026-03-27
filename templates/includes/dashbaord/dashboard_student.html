@@ -1,0 +1,129 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <h2>Dashboard de estudiantes</h2>
+
+    <div class="dashboard__row dashboard__row--column-4">
+        <div class="dashboard__column dashboard__column--badge dashboard__column--badge--estudiante card">
+            <div class="dashboard__icon"><i class="bi bi-houses"></i></div>
+            <div class="dashboard__content">
+                <h3 class="dashboard__title">Aula</h3>
+                <p class="dashboard__sub__title">{{ profile.classroom.name }} {% if profile.classroom.label %} {{ profile.classroom.label }} {% endif %}</p>
+            </div>
+        </div>
+        <div class="dashboard__column dashboard__column--badge dashboard__column--badge--docente card">
+            <div class="dashboard__icon"><i class="bi bi-box"></i></div>
+            <div class="dashboard__content">
+                <h3 class="dashboard__title">Mobiliario</h3>
+                <p class="dashboard__sub__title">{% if furniture %}{{ furniture }}{% else %}No tiene asignado{% endif %}</p>
+            </div>
+        </div>
+        <div class="dashboard__column dashboard__column--badge dashboard__column--badge--super-administrador card">
+            <div class="dashboard__icon"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="dashboard__content">
+                <h3 class="dashboard__title">Reportes</h3>
+                <p class="dashboard__sub__title">{{ reports.count }}</p>
+            </div>
+        </div>
+
+    </div>
+    {% if furniture %}
+    <div class="details card">
+        <h2 class="title text--center">Detalles de {{ furniture }}</h2>
+        <h3>
+            <i class="bi bi-box"></i>
+            Información del estado del elemento
+        </h3>
+        <div class="details__content">
+            <div>
+                <span>
+                    <i class="bi bi-geo-fill"></i>
+                    Ubicación
+                </span>
+                <p class="badge badge--estudiante">
+                {{ furniture.location|title }}
+                </p>
+            </div>
+            <div>
+                <span>
+                    <i class="bi bi-bookmark"></i>
+                    Estado
+                </span>
+                <p class="badge badge--{{ furniture.status|slugify|lower }}">
+                {{ furniture.status }}
+                </p>
+            </div>
+            <div>
+                <span>
+                    <i class="bi bi-person"></i>
+                    Encargado
+                </span>
+                {% if not furniture.assigned_to %}
+                    <p class="badge">Este elemento esta disponible</p>
+                {% else %}
+                    <p class="badge badge--estudiante">{{ furniture.assigned_to }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <span>
+                    <i class="bi bi-pencil"></i>
+                    Notas
+                </span>
+                {% if furniture.notes %}
+                    <p class="badge badge--{{ furniture.status|slugify|lower }}">{{ furniture.notes }}</p>
+                {% else %}
+                    <p class="badge badge--estudiante">Sin notas</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if reports %}
+    <div class="details card">
+        <h2 class="title text--center">Reportes del elemeto</h2>
+        {% for report in reports %}
+            <h3>
+                {{ report.title }}
+            </h3>
+            <div class="details__content">
+                 <div>
+                    <span>
+                        <i class="bi bi-bookmark"></i>
+                        Estado
+                    </span>
+                    <p class="badge">
+                    {{ report.status }}
+                    </p>
+                </div>
+                <div>
+                    <span>
+                        <i class="bi bi-person"></i>
+                        Creado por
+                    </span>
+                    <p class="badge badge--estudiante">{{ report.reported_by }}</p>
+                </div>
+                <div>
+                    <span>
+                        <i class="bi bi-calendar4-week"></i>
+                        Fecha de solución
+                    </span>
+                    <p class="badge badge--estudiante">{{ report.resolved_at }}</p>
+                </div>
+                <div>
+                    <span>
+                        <i class="bi bi-pencil"></i>
+                        Descripción del reporte
+                    </span>
+                    <p class="badge badge--estudiante">
+                    {{ report.description }}
+                    </p>
+                </div>
+
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+
+
+{% endblock content %}

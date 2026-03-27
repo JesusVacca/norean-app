@@ -1,0 +1,94 @@
+{% extends 'panel-admin-base.html' %}
+{% load common_extras %}
+{% block content %}
+    <h2 class="title">Perfiles de docentes</h2>
+    <p class="subtitle">En esta sección encontrarás todo lo relacionado con los perfiles de estudinates</p>
+
+    <form class="filters card">
+        <h3 class="subtitle">Filtros</h3>
+        <div class="filters__container">
+            <div class="filters__item">
+                <input
+                        type="text"
+                        placeholder="Buscar por: Nombre, Correo, Id"
+                        class="filters__input"
+                        name="search"
+                >
+            </div>
+        </div>
+    </form>
+    {% if teacher_profiles %}
+    <div class="table__scroll card">
+        <div class="pagination">
+            <div class="pagination__text">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}. Perfiles {{ page_obj.paginator.count }}</div>
+            <div class="pagination__buttons">
+                <a
+                        href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_previous %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <a
+                        href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_next %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="table">
+            <div class="table__header">
+                <div class="table__row">
+                    <div class="table__cell">Usuario</div>
+                    <div class="table__cell">Especialidad del docente</div>
+                    <div class="table__cell">Fecha de contratación</div>
+                    <div class="table__cell">Fecha de finalización</div>
+                    <div class="table__cell">Acciones</div>
+                </div>
+            </div>
+            <div class="table__body">
+                {% for profile in teacher_profiles %}
+                    <div class="table__row">
+                        <div class="table__cell table__cell--info">
+                            <div class="table__cell__name"><i class="bi bi-person"></i>{{ profile.member.first_name }}</div>
+                        </div>
+                        <div class="table__cell">
+                            <p class="badge">
+                                {% if profile.subject %}
+                                    {{ profile.subject }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="table__cell">
+                            <p class="badge badge--estudiante">
+                                {% if profile.hire_date %}
+                                    {{ profile.hire_date }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="table__cell"><p class="badge badge--estudiante">{% if profile.contract_end_date %}{{ profile.contract_end_date }}{% else %}N/A{% endif %}</p></div>
+                        <div class="table__cell">
+                            <div class="table__cell__actions">
+                                {% if user|has_perm:'members.change_teacherprofile' %}
+                                <a href="{% url 'management:members:teacher-profile-update' pk=profile.pk %}" class="table__cell__action">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                {% else %}
+                                    <p class="badge badge--administrador">Ninguna acción disponible</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="alerts alerts--404"><i class="bi bi-search"></i>No hay perfiles registrados.</p>
+    {% endif %}
+
+{% endblock content %}

@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <title>
+        {% block title %}
+            Base Authentication
+        {% endblock title %}
+    </title>
+</head>
+<body>
+<div class="form__container" {% if cover_image %} style="background-image: url('{{ cover_image }}');" {% endif %}>
+    <div class="card__form card">
+        <div class="card__form__info" title="Información si olvidó su contraseña o usuario">
+            <i class="bi bi-exclamation-circle"></i>
+            <div class="card__form__info__text card">
+                Si olvidó su <span>contraseña</span> o <span>usuario</span>, por favor comuniquese con el administrador del sistema. <br>
+                ¡Gracias por entender!
+            </div>
+        </div>
+        <img
+                src="{% static 'image/logo.png' %}"
+                alt="{{ site_name }}"
+                class="card__form__icon card__form__icon--lg"
+                onerror="this.src='{% static 'image/icon.svg' %}'"
+        >
+        <h2 class="title text--center">Bienvenido</h2>
+        <p class="subtitle text--center">Para continuar, por favor inicia sesión</p>
+        <form method="POST" class="form">
+            {% csrf_token %}
+            <div class="form__group">
+                <label class="form__label" for="{{ form.username.id_for_label }}">Correo electrónico</label>
+                {{ form.username }}
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="{{ form.password.id_for_label }}">Contraseña</label>
+                {{ form.password }}
+            </div>
+            <button type="submit" class="button button-lg">Iniciar sesión</button>
+        </form>
+    </div>
+
+</div>
+
+{% if messages %}
+    <script>
+        const MESSAGES = [
+            {% for message in messages %}
+                {
+                    message: `{{ message|escapejs }}`,
+                    level: `{{ message.level_tag|escapejs }}`
+                }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+        function showAlert(messages, index = 0) {
+            if (index >= messages.length) return;
+            Swal.fire({
+                title: messages[index].level.toUpperCase(),
+                icon: messages[index].level,
+                text: messages[index].message,
+                timer:6000
+            }).then(() => showAlert(messages, index + 1));
+        }
+        showAlert(MESSAGES);
+    </script>
+{% endif %}
+
+</body>
+</html>

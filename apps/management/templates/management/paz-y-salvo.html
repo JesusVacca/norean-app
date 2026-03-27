@@ -1,0 +1,400 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Certificado de Paz y Salvo — Instituto San Gabriel de la Paz</title>
+
+  <style>
+    /* === ESTILOS BASE === */
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: #f6f8fb;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 12px auto;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 1px solid #e6e9ef;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 22px;
+      background: linear-gradient(90deg, rgba(31,111,235,0.06), rgba(31,111,235,0.02));
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      width: 92px;
+      height: 92px;
+      border-radius: 8px;
+      background: linear-gradient(180deg,#fff,#f2f6ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e6e9ef;
+      box-shadow: 0 2px 6px rgba(31,111,235,0.08);
+      flex-shrink: 0;
+    }
+
+    .logo img {
+      max-width: 86px;
+      max-height: 86px;
+      display: block;
+    }
+
+    .title {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.2px;
+    }
+
+    .title p {
+      margin: 4px 0 0;
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    .content {
+      padding: 22px;
+    }
+
+    .section {
+      margin-bottom: 18px;
+    }
+
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: #111827;
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .field {
+      flex: 1;
+      background: #fbfdff;
+      padding: 12px;
+      border: 1px solid #e6e9ef;
+      border-radius: 8px;
+    }
+
+    .label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    .value {
+      font-size: 14px;
+      color: #0f1724;
+      min-height: 18px;
+    }
+
+    .declaration {
+      padding: 14px;
+      border-left: 4px solid #1f6feb;
+      background: #f8faff;
+      border-radius: 6px;
+    }
+
+    .declaration p {
+      margin: 0;
+      color: #0b1220;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-end;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .signature, .meta-table {
+      flex: 1 1 45%;
+    }
+
+    .signature {
+      padding: 12px;
+      border: 1px dashed #e6e9ef;
+      border-radius: 8px;
+      background: #fafbff;
+      text-align: left;
+    }
+
+    .signature .name {
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .signature .meta {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .meta-table {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meta-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .meta-item .k {
+      width: 110px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .meta-item .v {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #e6e9ef;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    footer {
+      padding: 14px 22px;
+      border-top: 1px solid #e6e9ef;
+      font-size: 12px;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .button {
+      background: #1f6feb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      margin: .8rem;
+    }
+
+    #btnDescargar:hover {
+      background: #1554b1;
+    }
+
+    /* === RESPONSIVO === */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        border-radius: 6px;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .logo {
+        margin-bottom: 10px;
+      }
+
+      .grid .field {
+        flex: 1 1 100%;
+      }
+
+      .footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .signature, .meta-table {
+        width: 100%;
+      }
+
+      footer {
+        text-align: center;
+      }
+    }
+
+    /* === IMPRESIÓN === */
+    @media print {
+      body {
+        background: white !important;
+        padding: 0;
+        margin: 0;
+      }
+      .container {
+        box-shadow: none !important;
+        border-radius: 0;
+        border: none !important;
+        margin: 0;
+      }
+      header {
+        background: transparent !important;
+      }
+      .logo {
+        box-shadow: none !important;
+      }
+      #btnDescargar {
+        display: none !important;
+      }
+      @page {
+        size: A4;
+        margin: 15mm;
+      }
+    }
+
+    .placeholder { color: #6b7280; }
+  </style>
+</head>
+
+<body>
+  <nav class="nav">
+    <button class="button" onclick="window.location='../../members'">Volver atrás</button>
+    <button class="button" id="btnDescargar">Descargar PDF</button>
+  </nav>
+
+  <div class="container" id="certificado">
+    <header>
+      <div class="logo">
+        <img src="{% static 'image/logo.png' %}" alt="logo" />
+      </div>
+      <div class="title">
+        <h1>{{ site_name }}</h1>
+        <p>Certificado de Paz y Salvo</p>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="section">
+        <h2>DATOS DEL SOLICITANTE</h2>
+        <div class="grid">
+          <div class="field">
+            <div class="label">Nombre completo</div>
+            <div class="value">{{ member.full_name }}</div>
+          </div>
+          <div class="field">
+            <div class="label">Tipo de documento</div>
+            <div class="value">{{ member.document_type }}</div>
+          </div>
+          <div class="field">
+            <div class="label">Número de documento</div>
+            <div class="value">{{ member.document_number }}</div>
+          </div>
+          <div class="field">
+            <div class="label">Cargo / Rol (si aplica)</div>
+            <div class="value">{{ member.role|upper }}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>CERTIFICACIÓN</h2>
+        <div class="declaration">
+          <p>
+            Por medio de la presente, se certifica que el(la)
+            <strong>{{ member.full_name }}</strong>, identificado(a) con
+            <strong>{{ member.document_type }} No. {{ member.document_number }}</strong>,
+            se encuentra <strong>a paz y salvo</strong> con el(la)
+            <strong>{{ site_name }}</strong> por todo concepto, a la fecha de expedición del presente documento.
+          </p>
+          <p style="margin-top:8px">
+            Esta certificación se expide a solicitud del interesado(a), para los fines que estime convenientes.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>LUGAR Y FECHA DE EXPEDICIÓN</h2>
+        <div class="grid">
+          <div class="field">
+            <div class="label">Lugar</div>
+            <div class="value">{{ site_name }}</div>
+          </div>
+          <div class="field">
+            <div class="label">Fecha</div>
+            <div class="value">{{ current_date.day }} / {{ current_date.month }} / {{ current_date.year }}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>QUIÉN CERTIFICA</h2>
+        <div class="footer">
+          <div class="signature">
+            <div class="label">Firma</div>
+            <div style="height:46px;border-bottom:1px solid #e6e9ef;margin-top:10px;"></div>
+            <div class="name">{{ current_user.full_name }}</div>
+            <div class="meta">Nombre y firma</div>
+          </div>
+
+          <div class="meta-table">
+            <div class="meta-item"><div class="k">Cargo / Rol</div><div class="v">{{ current_user.role }}</div></div>
+            <div class="meta-item"><div class="k">Tipo de documento</div><div class="v">{{ current_user.document_type }}</div></div>
+            <div class="meta-item"><div class="k">Número de documento</div><div class="v">{{ current_user.document_number }}</div></div>
+            <div class="meta-item"><div class="k">Sello institucional</div><div class="v" style="min-height: 50px;"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>OBSERVACIONES (opcional)</h2>
+        <div class="field full" style="min-height:54px">
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div>Documento generado por {{ site_name }}</div>
+      <div>Para verificar este documento contacte la oficina de gestión administrativa</div>
+    </footer>
+  </div>
+
+  <!-- Librería html2pdf -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    document.getElementById("btnDescargar").addEventListener("click", () => {
+      const element = document.getElementById("certificado");
+      const opt = {
+        margin: 10,
+        filename: 'certificado-paz-y-salvo.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    });
+  </script>
+</body>
+</html>

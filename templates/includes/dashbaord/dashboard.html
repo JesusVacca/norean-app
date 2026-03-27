@@ -1,0 +1,116 @@
+{% extends 'panel-admin-base.html' %}
+{% load jchart %}
+{% block content %}
+    <h2 class="title">Panel de administración</h2>
+    <p class="subtitle"></p>
+    <div class="dashboard__row dashboard__row--column-4">
+        {% if count_members %}
+        <div class="dashboard__column dashboard__column--badge card">
+            <div class="dashboard__icon"><i class="bi bi-people"></i></div>
+            <div class="dashboard__content">
+                <h3 class="dashboard__title">{{ count_members }}</h3>
+                <p class="dashboard__sub__title">Usuarios totales</p>
+            </div>
+        </div>
+        {% endif %}
+        {% if groups %}
+            {% for group in groups %}
+            <div class="dashboard__column card dashboard__column--badge dashboard__column--badge--{{ group.name|slugify|lower }}">
+                <div class="dashboard__icon">
+                    {% with role_name=group.name|slugify|lower %}
+                    {% if role_name == 'super-administrador' %}
+                        <i class="bi bi-shield-lock"></i>
+                    {% elif role_name == 'administrador' %}
+                        <i class="bi bi-person-gear"></i>
+                    {% elif role_name == 'docente' %}
+                        <i class="bi bi-mortarboard"></i>
+                    {% elif role_name == 'estudiante' %}
+                        <i class="bi bi-book"></i>
+                    {% else %}
+                        <i class="bi bi-people"></i>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+                <div class="dashboard__content">
+                    <h3 class="dashboard__title">{{ group.total }}</h3>
+                    <p class="dashboard__sub__title">{{ group.name|title }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+        <div class="dashboard__column dashboard__column--badge dashboard__column--badge--docente card">
+            <div class="dashboard__icon"><i class="bi bi-boxes"></i></div>
+            <div class="dashboard__content">
+                <h3 class="dashboard__title">{{ count_inventory }}</h3>
+                <p class="dashboard__sub__title">Total inventario</p>
+            </div>
+        </div>
+    </div>
+    <div class="dashboard__row dashboard__row--column-2">
+        {% if furniture_chart %}
+        <div class="dashboard__column card">
+            <div class="dashboard__content">
+                <h3 class="dashboard__title text--center">Mobiliarios por tipo</h3>
+                {% render_chart furniture_chart %}
+            </div>
+        </div>
+        {% endif %}
+        {% if electronic_device %}
+        <div class="dashboard__column card">
+            <div class="dashboard__content">
+                <h3 class="dashboard__title text--center">Electronicos por tipo</h3>
+                {% render_chart electronic_device %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% if audit_log %}
+    <div class="dashboard__row">
+        <div class="dashboard__column card">
+            <div class="dashboard__content">
+                <h3 class="dashboard__title text--center">Registros de actividad</h3>
+                <div class="table__scroll">
+                    <div>
+                        <div class="table__header">
+                            <div class="table__row">
+                                <div class="table__cell">Usuario</div>
+                                <div class="table__cell">Acción</div>
+                                <div class="table__cell">Entidad</div>
+                                <div class="table__cell">Entidad id</div>
+                                <div class="table__cell">Descripción</div>
+                                <div class="table__cell">Fecha</div>
+                            </div>
+                        </div>
+                        <div class="table__body">
+                            {% for audit in audit_log %}
+                            <div class="table__row">
+                                <div class="table__cell"><p class="badge badge--estudiante">{{ audit.memeber }}</p></div>
+                                <div class="table__cell">{{ audit.action }}</div>
+                                <div class="table__cell">{{ audit.entity }}</div>
+                                <div class="table__cell">{{ audit.entity_id }}</div>
+                                <div class="table__cell">{{ audit.description }}</div>
+                                <div class="table__cell"><p class="badge badge--estudiante">{{ audit.created_at }}</p></div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+   {% if resent_members %}
+    <div class="dashboard__row">
+        <div class="dashboard__column card">
+            <div class="dashboard__content">
+                <h3 class="dashboard__title text--center">Usuarios resientes</h3>
+                <div class="table__scroll">
+                {% include 'components/member_table.html' with members=resent_members %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+{% endblock content %}

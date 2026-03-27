@@ -1,0 +1,77 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <a href="{% url 'management:members:member-list' %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        Volver atrás
+    </a>
+    <div class="card card__form card__form-sm">
+        <form method="POST">
+            <h2 class="title text--center">{% if is_updated %}Actualizar{% else %}Crear{% endif %} usuario</h2>
+            {% csrf_token %}
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="id_first_name" data-required="True">Nombres</label>
+                    {{ form.first_name }}
+                </div>
+                <div>
+                    <label class="form__label" for="id_last_name">Apellidos</label>
+                    {{ form.last_name }}
+                </div>
+            </div>
+
+            <div class="form__group">
+                <label class="form__label" for="id_email" data-required="True">Correo electrónico</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    {% for error in form.email.errors %}
+                        <p class="form__error">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form__group">
+                <label class="form__label" for="id_phone">Número de telefono</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                    {% for error in form.phone.errors %}
+                        <p class="form__error">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="id_document_type" data-required="True">Tipo de documento</label>
+                    {{ form.document_type }}
+                </div>
+                <div>
+                    <label class="form__label" for="id_document_number" data-required="True">Número de documento</label>
+                    {{ form.document_number }}
+                    {% if form.document_number.errors %}
+                        {% for error in form.document_number.errors %}
+                            <p class="form__error">{{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form__group">
+                <label class="form__label" for="id_role" data-required="True">Roles de usuarios</label>
+                {{ form.role }}
+                {% if form.role.errors %}
+                    {% for error in form.role.errors %}
+                        <p class="form__error">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_custom_password" {% if not form.instance.pk %} data-required="True"{% endif %}>Contraseña</label>
+                {{ form.custom_password }}
+            </div>
+
+            <button type="submit" class="button button-lg">
+                {% if is_updated %}Actualizar{% else %}Crear{% endif %}
+            </button>
+        </form>
+    </div>
+{% endblock content %}

@@ -1,0 +1,18 @@
+{% extends 'panel-admin-base.html' %}
+{% load common_extras %}
+{% block content %}
+    <a href="{% url 'management:inventory:assignments' %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        Volver atrás
+    </a>
+    <div class="card card__form card__form-sm">
+        <form method="POST">
+            <h3 class="title text--center">{{ furniture }}</h3>
+            {% csrf_token %}
+            {{ form.as_custom_form }}
+            <div class="form__group">
+                <button class="button" type="submit">Guardar acción</button>
+            </div>
+        </form>
+    </div>
+{% endblock content %}

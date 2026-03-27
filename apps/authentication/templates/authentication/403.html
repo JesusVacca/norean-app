@@ -1,0 +1,25 @@
+{% extends "panel-admin-base.html" %}
+{% block content %}
+<div class="card card__form card__form-sm text--center">
+    <!-- Icono de advertencia -->
+    <div class="card__form__icon card__form__icon--bg--fill">
+        <i class="bi bi-shield-lock"></i>
+    </div>
+
+    <!-- Título -->
+    <h1 class="title">403 - Acceso denegado</h1>
+    <!-- Subtítulo -->
+    <p class="subtitle">No tienes permisos para acceder a esta página.</p>
+    <!-- Mensaje explicativo -->
+    <p style="margin: 1rem 0; color: var(--text-secondary);">
+        Si crees que esto es un error, comunícate con el administrador del sistema.
+    </p>
+    <!-- Botones de acción -->
+    <div style="margin-top: 1.5rem; display:flex; gap:1em; justify-content:center; flex-wrap:wrap;">
+        <a href="/" class="button button--add">
+            <i class="bi bi-arrow-left"></i>
+            Volver al panel
+        </a>
+    </div>
+</div>
+{% endblock %}

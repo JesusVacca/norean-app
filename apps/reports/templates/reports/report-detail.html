@@ -1,0 +1,80 @@
+{% extends 'panel-admin-base.html' %}
+{% load static %}
+
+{% block content %}
+    <a href="{% url 'management:reports:report-list' %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        <span>Volver atrás</span>
+    </a>
+
+    <section class="details">
+        <h3><i class="bi bi-file-earmark-text"></i> Detalles del Reporte</h3>
+
+        <div class="details__content">
+            <div>
+                <span><i class="bi bi-card-text"></i> <strong>Título:</strong></span>
+                <p>{{ report.title }}</p>
+            </div>
+
+            <div>
+                <span><i class="bi bi-person-circle"></i> <strong>Reportado por:</strong></span>
+                <p>{{ report.reported_by }}</p>
+            </div>
+
+            <div>
+                <span><i class="bi bi-person-workspace"></i> <strong>Asignado a:</strong></span>
+                <p>{{ report.assigned_to|default:"No asignado" }}</p>
+            </div>
+
+            <div>
+                <span><i class="bi bi-clock-history"></i> <strong>Fecha de creación:</strong></span>
+                <p>{{ report.created_at|date:"d/m/Y H:i" }}</p>
+            </div>
+
+            <div>
+                <span><i class="bi bi-hourglass-split"></i> <strong>Fecha de resolución:</strong></span>
+                <p>
+                    {% if report.resolved_at %}
+                        {{ report.resolved_at|date:"d/m/Y H:i" }}
+                    {% else %}
+                        <em>No definida</em>
+                    {% endif %}
+                </p>
+            </div>
+
+            <div>
+                <span><i class="bi bi-flag"></i> <strong>Estado:</strong></span>
+                <p><span class="badge badge--{{ report.status|lower }}">{{ report.get_status_display }}</span></p>
+            </div>
+
+            <div>
+                <span><i class="bi bi-journal-text"></i> <strong>Descripción:</strong></span>
+                <p>{{ report.description }}</p>
+            </div>
+        </div>
+    </section>
+    <!-- 🗒️ Notas del reporte -->
+    <section class="details">
+        <h3><i class="bi bi-chat-dots"></i> Notas del Reporte</h3>
+
+        {% if report.notes %}
+            <ul class="modal_ul">
+                {% for note in report.notes %}
+                    <li style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.8rem; margin-bottom: 0.8rem;">
+                        <div>
+                            <strong>{{ note.author }}</strong>
+                            <small style="color: var(--text-secondary); float: right;">
+                                <i class="bi bi-calendar-event"></i> {{ note.created_at }}
+                            </small>
+                        </div>
+                        <p style="margin-top: 0.5rem;">{{ note.message }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p style="text-align:center; color: var(--text-secondary); margin-top: 1rem;">
+                No hay notas registradas para este reporte.
+            </p>
+        {% endif %}
+    </section>
+{% endblock %}

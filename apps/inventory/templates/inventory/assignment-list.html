@@ -1,0 +1,94 @@
+{% extends 'panel-admin-base.html' %}
+{% load common_extras %}
+{% block content %}
+    <h2 class="title">Sección de asignaciones de mobiliarios</h2>
+    <p class="subtitle">En esta sección encontrarás todo lo relacionado con asignaciones</p>
+
+        {% if not is_teacher %}
+        <form class="filters card">
+        <h3 class="subtitle">Filtros</h3>
+        <div class="filters__container">
+            <div class="filters__item">
+                <select
+                        class="filters__input"
+                        title="Seleccionar un salón de clases"
+                        name="selected_classroom"
+                        onchange="this.form.submit()"
+                >
+                    <option value="">Seleccione un salon de clases </option>
+                    {% for classroom in classrooms %}
+                        <option
+                                value="{{ classroom.pk }}"
+                                {% if classroom.pk == selected_classroom %}
+                                selected
+                                {% endif %}
+                        >
+                            {{ classroom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </form>
+        {% endif %}
+    {% if current_classroom %}
+    <div class="classroom__space card">
+        <header class="classroom__header">
+            <button type="button" class="button button--add" style="flex-direction: column;">
+                {% if current_classroom.head_teacher %}
+                <i class="bi bi-mortarboard"></i>
+                {{ current_classroom.head_teacher }}
+                    {% else %}
+                    <p class="badge">Sin docente asignado</p>
+                {% endif %}
+            </button>
+        </header>
+            <div class="classroom__content">
+            {% with furnitures=current_classroom.furniture_location.all %}
+            {% if furnitures %}
+                {% for furniture in furnitures %}
+                    <button
+                            class="card classroom__content__item {% if furniture.assigned_to.count > 0 %} assigned {% endif %} {% if furniture.observations %} is--notes {% endif %}"
+                            type="button"
+                            data-url="{% url 'management:inventory:assignment-update' pk=furniture.pk %}"
+                    >
+                        {{ furniture }}
+
+                        <p style="display: flex; flex-direction: column; gap: .3rem; padding: .3rem;">
+                          {% for student in furniture.assigned_to.all %}
+                              <span class="badge">{{ student }}</span>
+                          {% endfor %}
+                        </p>
+                        <a
+                                href="{% url 'management:inventory:furniture-qr-code' pk=furniture.pk %}"
+                                class="button button--transparent"
+                                download="{{ furniture }}"
+                        >
+                            <i class="bi bi-qr-code"></i>
+                        </a>
+                    </button>
+                {% endfor %}
+            {% else %}
+                <p class="badge badge--administrador text--center">No hay mobiliarios en este salón</p>
+            {% endif %}
+            {% endwith %}
+            </div>
+
+    </div>
+    {% endif %}
+{% endblock content %}
+{% block scripts %}
+<script>
+    const itemButtons = document.querySelectorAll('button.classroom__content__item');
+    const linkItemButtons = document.querySelectorAll('button.classroom__content__item a');
+    linkItemButtons.forEach(link => {link.addEventListener('click', (e) => e.stopPropagation())})
+    itemButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            const url = button.getAttribute('data-url');
+            if (url) {
+                location.href = url;
+            }
+        })
+    })
+</script>
+{% endblock scripts %}

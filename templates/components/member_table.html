@@ -1,0 +1,122 @@
+{% if members %}
+    {% load common_extras %}
+        <div class="table">
+            <div class="table__header">
+                <div class="table__row">
+                    <div class="table__cell">Usuario</div>
+                    <div class="table__cell">Rol de usuario</div>
+                    <div class="table__cell">Perfil</div>
+                    <div class="table__cell">Creado por</div>
+                    <div class="table__cell table__cell--sm">Estado</div>
+                    <div class="table__cell">Fecha de creación</div>
+                    {% if active_actions %}
+                    <div class="table__cell">Acciones</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="table__body">
+                {% for member in members %}
+                    <div class="table__row {% if not member.is_active %}table__row--inactive{% endif %}">
+                        <div class="table__cell table__cell--info">
+                            <div class="table__cell__name"><i class="bi bi-person"></i>{{ member.first_name }}</div>
+                            <div class="table__cell__phone"><i class="bi bi-phone"></i>{{ member.phone }}</div>
+                            <a href="mailto:{{ member.email }}" class="table__cell__email"><i class="bi bi-envelope-at"></i>{{ member.email }}</a>
+                        </div>
+                        <div class="table__cell"><p class="badge badge--{{ member.role|slugify|lower }}">{{ member.role }}</p></div>
+                        <div class="table__cell">
+                            {% if member.teacher_profile %}
+                                <a
+                                        href="{% url 'management:members:teacher-profile-update' pk=member.teacher_profile.pk %}"
+                                        class="badge badge--docente"
+                                >
+                                        <i class="bi bi-person-square"></i>
+                                        Perfil docente
+                                </a>
+                            {% elif member.student_profile %}
+                                <a
+                                        href="{% url 'management:members:student-profile-update' pk=member.student_profile.pk %}"
+                                        class="badge badge--estudiante"
+                                >
+                                        <i class="bi bi-person-square"></i>
+                                        Perfil estudiante
+                                </a>
+                            {% else %}
+                                <p class="badge">N/A</p>
+                            {% endif %}
+                        </div>
+                        <div class="table__cell">
+                            <p class="badge">
+                                {% if member.created_by %}
+                                    <i class="bi bi-person-check-fill"></i>
+                                    {{ member.created_by }}
+                                {% else %}
+                                    <i class="bi bi-person-check-fill"></i>
+                                    N/A
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="table__cell table__cell--sm">
+                            <p class="badge {% if not member.is_active %} badge--administrador {% else %} badge--estudiante {% endif %}">
+                                {% if member.is_active %}
+                                Activo
+                                {% else %}
+                                Inactivo
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="table__cell"><p class="badge badge--estudiante">{{ member.created_at }}</p></div>
+                        {% if active_actions %}
+                        <div class="table__cell">
+                            <div class="table__cell__actions">
+                                {% if user|has_perm:'editar_usuario' or user|has_perm:'desactivar_usuario' %}
+                                <a
+                                        href="{% url 'management:members:member-update' email=member.email %}"
+                                        class="table__cell__action"
+                                        title="Editar"
+                                >
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <form
+                                        action="{% url 'management:members:member-delete' email=member.email %}"
+                                        method="POST"
+                                >
+                                    {% csrf_token %}
+                                    <button
+                                            class="table__cell__action {% if not member.is_active %}table__cell__action--focus{% endif %} table__cell__action--toggle"
+                                            title="Estado del usuario"
+                                            type="submit"
+                                    >
+                                        {% if member.is_active %}
+                                            <i class="bi bi-toggle-on"></i>
+                                        {% else %}
+                                            <i class="bi bi-toggle-off"></i>
+                                        {% endif %}
+                                    </button>
+                                </form>
+                                {% else %}
+                                    <p class="badge badge--administrador">Ninguna acción disponible</p>
+                                {% endif %}
+                                {% if user.is_superuser %}
+                                    {% if member.is_debt_free %}
+                                    <a
+                                            href="{% url 'management:paz-y-salvo-institucional' member_id=member.id %}"
+                                            class="table__cell__action"
+                                            title="Paz y salvo institucional"
+                                    >
+                                        <i class="bi bi-check-circle"></i>
+                                    </a>
+                                    {% else %}
+                                        <p class="badge badge--mal-estado">
+                                            No paz y salvo
+                                        </p>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+{% endif %}

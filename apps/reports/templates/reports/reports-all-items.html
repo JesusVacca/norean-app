@@ -1,0 +1,120 @@
+{% extends 'reports/report-base.html' %}
+{% block filters %}
+    <form class="filters card">
+        <h3 class="subtitle">Filtros</h3>
+        <div class="filters__container">
+            <div class="filters__item">
+                <select
+                        class="filters__input"
+                        title="Seleccionar estado de reporte"
+                        name="element_status"
+                        onchange="this.form.submit()"
+                >
+                    <option value="">Todos los estados</option>
+                    {% for status in element_status_list %}
+                        <option
+                                value="{{ status.0 }}"
+                                {% if status.0 in element_status %}
+                                selected
+                                {% endif %}
+                        >
+                            {{ status.1 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filters__item">
+                <select
+                        class="filters__input"
+                        title="Seleccionar tipos de elemento"
+                        name="selected_type"
+                        onchange="this.form.submit()"
+                >
+                    <option value="">Todos los tipos</option>
+                    {% for type in type_list %}
+                        <option
+                                value="{{ type.pk }}"
+                                {% if type.pk == selected_type %}
+                                selected
+                                {% endif %}
+                        >
+                            {{ type }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filters__item">
+                <select
+                        class="filters__input"
+                        title="Seleccionar ubicación"
+                        name="selected_location"
+                        onchange="this.form.submit()"
+                >
+                    <option value="">Todas las ubicaciones</option>
+                    {% for location in locations %}
+                        <option
+                                value="{{ location.pk }}"
+                                {% if location.pk == selected_location %}
+                                selected
+                                {% endif %}
+                        >
+                            {{ location }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </form>
+{% endblock filters %}
+{% block report_content %}
+    <a href="{% url 'management:reports:report-list' %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        <span>Volver atrás</span>
+    </a>
+
+    {% if page_obj %}
+    <div class="card gallery">
+        <div class="pagination">
+            <div class="pagination__text">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}. Elementos {{ page_obj.paginator.count }}</div>
+            <div class="pagination__buttons">
+                <a
+                        href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_previous %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <a
+                        href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_next %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="gallery__content gallery__content--center">
+            {% for element in page_obj %}
+                <div class="gallery__item">
+                    {% with category=element.category %}
+                        <div class="badge gallery__absolute">{{ category.item_type }}</div>
+                        <div class="gallery__title">{{ element }}</div>
+                        <div class="gallery__name">SKU: {{ element.sku }}</div>
+                        <div class="gallery__name">
+                            <span>Ubicación</span>
+                            <span class="badge">{{ element.location.name }}</span>
+                        </div>
+                        <div class="gallery__name">
+                            <span>Estado</span>
+                            <span class="badge badge--{{ element.status|slugify|lower }}">{{ element.status }}</span>
+                        </div>
+                        <a href="{% url 'management:reports:report-create' pk=element.pk model=element.model_key %}" class="button button-lg">
+                            <i class="bi bi-check2-circle"></i>
+                            Selecionar para reporte
+                        </a>
+                    {% endwith %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+{% endblock report_content %}

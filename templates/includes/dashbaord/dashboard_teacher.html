@@ -1,0 +1,48 @@
+{% extends 'panel-admin-base.html' %}
+{% load jchart %}
+{% block content %}
+    <div class="dashboard__row dashboard__row--column-4">
+        <div class="dashboard__column dashboard__column--badge dashboard__column--badge--estudiante card">
+            <div class="dashboard__icon"><i class="bi bi-book"></i></div>
+            <div class="dashboard__content">
+                <h3 class="dashboard__title">{{ count_student }}</h3>
+                <p class="dashboard__sub__title">Estudiantes en el aula</p>
+            </div>
+        </div>
+        <div class="dashboard__column dashboard__column--badge dashboard__column--badge--docente card">
+            <div class="dashboard__icon"><i class="bi bi-boxes"></i></div>
+            <div class="dashboard__content">
+                <h3 class="dashboard__title">{{ count_furniture }}</h3>
+                <p class="dashboard__sub__title">Mobiliarios en el aula</p>
+            </div>
+        </div>
+        <div class="dashboard__column dashboard__column--badge dashboard__column--badge--administrador card">
+            <div class="dashboard__icon"><i class="bi bi-tv"></i></div>
+            <div class="dashboard__content">
+                <h3 class="dashboard__title">{{ count_electronic }}</h3>
+                <p class="dashboard__sub__title">Electrónicos en el aula</p>
+            </div>
+        </div>
+        <div class="dashboard__column dashboard__column--badge dashboard__column--badge--super-administrador card">
+            <div class="dashboard__icon"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="dashboard__content">
+                <h3 class="dashboard__title">{{ count_reports }}</h3>
+                <p class="dashboard__sub__title">Reportes totales</p>
+            </div>
+        </div>
+    </div>
+
+    {% if reports %}
+    <div class="dashboard__row">
+        <div class="dashboard__column card">
+            <div class="dashboard__content">
+                <h3 class="dashboard__title text--center">Tabla de reportes</h3>
+                <div class="table__scroll">
+                    {% include 'components/reports_table.html' with reports=reports %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+{% endblock content %}

@@ -1,0 +1,115 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+
+    <h2 class="title">Sección de roles del sistema</h2>
+
+    <a href="{% url 'management:role-create' %}" class="button button--add">
+        <i class="bi bi-plus"></i>
+        <span>Crear Rol</span>
+    </a>
+
+    <div class="table__scroll card">
+        <div class="pagination">
+            <div class="pagination__text">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}. Roles {{ page_obj.paginator.count }}</div>
+            <div class="pagination__buttons">
+                <a
+                        href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_previous %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <a
+                        href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_next %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="table">
+            {% csrf_token %}
+            <div class="table__header">
+                <div class="table__row">
+                    <div class="table__cell table__cell--sm">#</div>
+                    <div class="table__cell">Nombre</div>
+                    <div class="table__cell table__cell--sm">Usuarios</div>
+                    <div class="table__cell table__cell--sm">Permisos</div>
+                    <div class="table__cell">Acciones</div>
+                </div>
+            </div>
+            <div class="table__body">
+                {% for role in roles %}
+                    <div class="table__row">
+                        <div class="table__cell table__cell--sm">{{ forloop.counter }}</div>
+                        <div class="table__cell">{{ role }}</div>
+                        <div class="table__cell table__cell--sm">{{ role.count }}</div>
+                        <div class="table__cell table__cell--sm">{{ role.permissions.count }}</div>
+                        <div class="table__cell">
+                            <div class="table__cell__actions">
+                                <a href="{% url 'management:role-update' pk=role.pk%}" class="table__cell__action">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <button
+                                        class="table__cell__action table__cell__action--danger"
+                                        data-role-name="{{ role.name }}"
+                                        data-role-url="{% url 'management:role-delete' pk=role.pk %}"
+                                >
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+{% endblock content %}
+
+{% block scripts %}
+<script>
+    const buttonsDanger = document.querySelectorAll('button.table__cell__action--danger');
+    buttonsDanger.forEach(button=>{
+        button.addEventListener('click', ()=>{
+
+            const roleName = button.getAttribute('data-role-name');
+            const roleDeleteUrl = button.getAttribute('data-role-url');
+
+            Swal.fire({
+              title: `¿Esta seguro de esta acción?`,
+              icon: 'question',
+              html: `Rol a eliminar <b class="badge badge--${roleName.replace(' ','-').toLowerCase()}">${roleName}</b>`,
+              confirmButtonText: 'Si, estoy seguro',
+              showDenyButton: true,
+            }).then((result)=>{
+                if (result.isConfirmed) {
+                    fetch(`${roleDeleteUrl}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        }
+                    })
+                    .then(async (response) => {
+                        const data = await response.json();
+                        if (!response.ok) {
+                            throw new Error(data.message || "Error al eliminar el rol");
+                        }
+                        return data;
+                    })
+                    .then((result) => {
+                        Swal.fire("¡Rol eliminado correctamente!", result.message, "success");
+                        button.closest('.table__row').remove();
+                    })
+                    .catch((error) => {
+                        Swal.fire("Error", error.message, "error");
+                    });
+                }
+            })
+        })
+    })
+
+
+
+</script>
+{% endblock scripts %}

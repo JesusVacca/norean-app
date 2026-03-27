@@ -1,0 +1,14 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <div class="card__form card">
+        <form method="POST">
+            <h2 class="title text--center">Actualización de datos</h2>
+            <p class="subtitle"></p>
+            {% csrf_token %}
+            {{ form.as_custom_form }}
+            <div class="form__group">
+                <button class="button button-lg" type="submit">Actualizar datos</button>
+            </div>
+        </form>
+    </div>
+{% endblock content %}

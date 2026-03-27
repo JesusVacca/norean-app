@@ -1,0 +1,151 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <a href="{% if not back_url %}{% url 'management:reports:report-all-inventory' %}{% else %}{{ back_url }}{% endif %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        <span>Volver atrás</span>
+    </a>
+    {% if form.instance and form.instance.pk %}
+        <a href="#" class="button" id="openModal">
+            <i class="bi bi-plus"></i>
+            <span>Agregar nota al reporte</span>
+        </a>
+
+        <div class="modal">
+            <div class="modal__content">
+                <h2 class="title text--center">Notas adicionales para el reporte</h2>
+                <div class="form__group">
+                    <label class="form__label" for="id_note">Nota adicional</label>
+                    <textarea class="form__input" id="id_note" name="note" placeholder="Ingresa la nota"></textarea>
+                </div>
+                <button
+                        id="buttonCreateNote"
+                        class="button button--add button-lg"
+                        data-report-url="{% url 'management:reports:report-create-note' report_pk=form.instance.pk %}"
+                >
+                    Agregar nota
+                </button>
+                <ul class="modal_ul">
+                  {% for note in form.instance.notes %}
+                    <li>
+                      <strong>{{ note.author }}</strong> —
+                      <em>{{ note.created_at }}</em><br>
+                      {{ note.message }}
+                    </li>
+                  {% empty %}
+                    <li>No hay notas registradas para este reporte.</li>
+                  {% endfor %}
+                </ul>
+
+
+            </div>
+        </div>
+
+    {% endif %}
+
+
+    <div class="card card__form card__form-sm">
+        <form method="POST">
+            <h3 class="title text--center">{% if is_updated %}Actualizar{% else %}Crear{% endif %} un reporte</h3>
+            <p class="subtitle text--center">Elemento a reportar <strong>{{ element }}</strong></p>
+            {% csrf_token %}
+            <div class="form__group">
+                <label class="form__label" for="id_title">Nombre del reporte</label>
+                {{ form.title }}
+            </div>
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="id_status">Estado del reporte</label>
+                    {{ form.status }}
+                    {{ form.status.errors }}
+                </div>
+                <div>
+                    <label class="form__label" for="id_asigned_to">Responsable</label>
+                    {{ form.assigned_to }}
+                </div>
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_resolved_at">Fecha de solución</label>
+                {{ form.resolved_at }}
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_description">Descripción del problema</label>
+                {{ form.description }}
+            </div>
+            <div class="form__group">
+                <button type="submit" class="button button-lg">{% if is_updated %}Actualizar{% else %}Crear{% endif %} reporte</button>
+            </div>
+        </form>
+    </div>
+{% endblock content %}
+{% block scripts %}
+<script>
+    window.addEventListener('DOMContentLoaded',()=>{
+        const buttonCreateNote = document.getElementById('buttonCreateNote');
+        const buttonOpenModal = document.getElementById('openModal');
+        const modal = document.querySelector('.modal');
+
+        modal.addEventListener('click', ()=>{modal.classList.remove('is--active');})
+        modal.querySelector('.modal__content').addEventListener('click', (e)=>e.stopPropagation())
+        buttonOpenModal.addEventListener('click', ()=>{modal.classList.add('is--active');})
+
+        buttonCreateNote?.addEventListener('click',async () => {
+            const url = buttonCreateNote.getAttribute('data-report-url');
+            const note = document.getElementById('id_note');
+            if (note && note.value) {
+                const data = await createNote(url, note.value);
+                if (data && data.success) {
+                    showAlert(
+                        'Éxito!',
+                        'La nota fue agregada correctamente',
+                        'success',
+                        2000
+                    )
+                    note.value = "";
+                    modal.classList.remove('is--active');
+                } else {
+                    showAlert(
+                        'Error!',
+                        'No fue posible agregar la nota a este reporte.',
+                    )
+                }
+
+            }
+        })
+        async function createNote(url, note) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    },
+                    body: JSON.stringify({ note })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al agregar la nota');
+                }
+
+                return await response.json();
+            } catch (error) {
+                showAlert(
+                    'Error!',
+                    error.message || "Ocurrió un problema al comunicarse con el servidor.",
+                )
+                return null;
+            }
+        }
+
+        function showAlert(title, message, icon='error', timer = 3000){
+            try {
+                Swal.fire({
+                    title: title,
+                    text: message,
+                    icon: icon,
+                    timer: timer,
+                });
+            }catch(error){console.log(error);}
+        }
+    })
+</script>
+{% endblock scripts %}

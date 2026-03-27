@@ -1,0 +1,58 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+
+    <a href="{% url 'management:role-list' %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        <span>Volver atrás</span>
+    </a>
+
+
+    <div class="card card__form card__form-lg">
+        <form method="post">
+            <h3 class="title text--center">Roles y permisos del sistema</h3>
+            {% csrf_token %}
+
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="name">Nombre del role</label>
+                    {{ form.name }}
+                </div>
+                <div>
+                    <label class="form__label" for="name">Breve descripción</label>
+                    {{ form.description }}
+                </div>
+            </div>
+            <div class="gallery__content gallery__content--center">
+                {% for group, perms in permissions_map.items %}
+                    <div class="gallery__item">
+                        <div class="gallery__title">
+                            <i class="bi bi-check-circle"></i>
+                            {{ group }}
+                        </div>
+                        {% for perm in perms %}
+                        <div class="gallery__name">
+                            <label for="{{ perm.code }}" data-selected="{% if perm.id in permissions_selectd %}true{% endif %}">
+                                <input
+                                        type="checkbox"
+                                        name="permissions"
+                                        value="{{ perm.id }}"
+                                        id="{{ perm.code }}"
+                                        {% if perm.id in permissions_selectd %}
+                                        checked
+                                        {% endif %}
+                                >
+                                {{ perm.description }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="button">Guardar permisos</button>
+        </form>
+    </div>
+
+
+
+
+{% endblock content %}

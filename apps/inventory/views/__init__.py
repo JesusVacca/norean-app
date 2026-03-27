@@ -1,0 +1,4 @@
+from .furniture_views import FurnitureListView, FurnitureCreateView, FurnitureUpdateView, FurnitureDetailView, qr_furniture_view
+from .inventory_item_views import InventoryItemCreateView, InventoryItemListView, InventoryItemUpdateView
+from .electronic_views import ElectronicListView, ElectronicCreateView, ElectronicUptadeView, ElectronicDetailView, qr_electronic_view
+from .assignment_views import AssignmentListView, AssignamentUpdateView

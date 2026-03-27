@@ -1,0 +1,3 @@
+from .member_form import MemberForm
+from .teacher_profile_form import TeacherProfileForm
+from .student_profile_form import StudentProfileForm

@@ -1,0 +1,56 @@
+{% if reports %}
+{% load common_extras %}
+<div>
+    <div class="table__header">
+        <div class="table__row">
+          <div class="table__cell">#</div>
+          <div class="table__cell">Nombre del reporte</div>
+          <div class="table__cell">Estado</div>
+          <div class="table__cell">Elemento</div>
+          <div class="table__cell">Creado por</div>
+          <div class="table__cell">Asignado a</div>
+          <div class="table__cell">Fecha de creación</div>
+          <div class="table__cell">Fecha de solución</div>
+          <div class="table__cell">Acciones</div>
+        </div>
+    </div>
+    <div class="table__body">
+        {% for report in reports %}
+            <div class="table__row">
+                <div class="table__cell">{{ forloop.counter }}</div>
+                <div class="table__cell">{{ report.title }}</div>
+                <div class="table__cell"><p class="badge badge--{{ report.status|lower|slugify }}">{{ report.status }}</p></div>
+                <div class="table__cell">{{ report.content_object }}</div>
+                <div class="table__cell">{{ report.reported_by }}</div>
+                <div class="table__cell">{{ report.assigned_to }}</div>
+                <div class="table__cell"><p class="badge badge--estudiante">{{ report.created_at }}</p></div>
+                <div class="table__cell">
+                    {% if report.is_deadline_passed %}
+                        <p class="badge badge--administrador">
+                        Plazo vencido ({{ report.resolved_at|date:"d M Y H:i" }})
+                        </p>
+                    {% else %}
+                    <p class="badge badge--estudiante">{{ report.resolved_at }}</p>
+                    {% endif %}
+                </div>
+                <div class="table__cell">
+                    <div class="table__cell__actions">
+                        {% if user|has_perm:'inventory.change_reports' %}
+                            <a href="{% url 'management:reports:report-update' pk=report.pk %}" class="table__cell__action">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        {% endif %}
+                        <a
+                                href="{% url 'management:reports:report-details' pk=report.pk %}"
+                                class="table__cell__action"
+                                title="Ver reporte"
+                        >
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}

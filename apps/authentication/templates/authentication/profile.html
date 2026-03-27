@@ -1,0 +1,86 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <h2 class="title">Mi perfil de usuario</h2>
+    <p class="subtitle">En esta sección encontrarás información de tu perfil</p>
+    <div class="profile__card card">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="profile-info">
+                    <div class="avatar-section">
+                        <div class="avatar">{{ user.first_name.0 }}</div>
+                        <div class="user-details">
+                            <h2 class="user-name">{{ user.first_name }}</h2>
+                            <p class="badge badge--{{ user.role.name|slugify|lower }}">{{ user.role.name }}</p>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <a href="{% url 'authentication:my-profile-update' pk=user.pk %}" class="button button--outline">
+                        <i class="bi bi-pencil-square"></i>
+                        Editar Perfil
+                    </a>
+                    <a href="{% url 'authentication:logout' %}" class="button button--danger">
+                        <i class="bi bi-door-open"></i>
+                        Cerrar Sesión
+                    </a>
+                </div>
+            </div>
+            <div class="separator"></div>
+            <!-- Information Grid -->
+            <div class="info-grid">
+                <!-- Personal Information -->
+                <div class="info-section">
+                    <h3 class="section-title">
+                        <i class="bi bi-person"></i>
+                        Información Personal
+                    </h3>
+                    <div class="info-items">
+                        <div class="info-item">
+                            <span class="info-label">Nombres</span>
+                            <span class="info-value">{{ user.first_name }}</span>
+                        </div>
+                        <div class="info-separator"></div>
+                        <div class="info-item">
+                            <span class="info-label">Apellidos</span>
+                            <span class="info-value">{{ user.last_name }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="info-section">
+                    <h3 class="section-title">
+                        <i class="bi bi-phone"></i>
+                        Información de Contacto
+                    </h3>
+                    <div class="info-items">
+                        <div class="info-item">
+                            <span class="info-label">Correo electrónico</span>
+                            <span class="info-value">{{ user.email }}</span>
+                        </div>
+                        <div class="info-separator"></div>
+                        <div class="info-item">
+                            <span class="info-label">
+                                <i class="bi bi-telephone"></i>
+                                Teléfono
+                            </span>
+                            <span class="info-value">+57-{{ user.phone }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="separator"></div>
+            <!-- Account Status -->
+            <div class="status-section">
+                <div class="status-info">
+                    <h4 class="status-title">Estado de la cuenta</h4>
+                </div>
+                <div class="status-badge">Activo</div>
+            </div>
+        </div>
+
+{% endblock content %}

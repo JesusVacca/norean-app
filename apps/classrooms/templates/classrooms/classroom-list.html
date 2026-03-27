@@ -1,0 +1,93 @@
+{% extends 'panel-admin-base.html' %}
+{% load common_extras %}
+{% block content %}
+    <h2 class="title">Sección de aulas</h2>
+    <p class="subtitle">En esta sección encontrarás todo lo relacionado con la información de las aulas</p>
+    {% if user|has_perm:'crear_aula'%}
+    <a href="{% url 'management:classrooms:classroom-create' %}" class="button button--add">
+        <i class="bi bi-plus"></i>
+        Crear aula
+    </a>
+    {% endif %}
+    <form class="filters card">
+        <h3 class="subtitle">Filtros</h3>
+        <div class="filters__container">
+            <div class="filters__item">
+                <input
+                        type="text"
+                        placeholder="Buscar..."
+                        class="filters__input"
+                        name="search"
+                        value={{ search }}
+                >
+            </div>
+        </div>
+    </form>
+
+    {% if classrooms %}
+    <div class="table__scroll card">
+        <div class="pagination">
+            <div class="pagination__text">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}. Aulas {{ page_obj.paginator.count }}</div>
+            <div class="pagination__buttons">
+                <a
+                        href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_previous %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <a
+                        href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_next %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="table">
+            <div class="table__header">
+                <div class="table__row">
+                    <div class="table__cell">Nombre</div>
+                    <div class="table__cell">Etiqueta</div>
+                    <div class="table__cell">Encargado del aula</div>
+                    <div class="table__cell">Creado por</div>
+                    <div class="table__cell table__cell--sm">Estado</div>
+                    <div class="table__cell">Fecha de creación</div>
+                    <div class="table__cell">Acciones</div>
+                </div>
+            </div>
+            <div class="table__body">
+                {% for classroom in classrooms %}
+                    <div class="table__row">
+                    <div class="table__cell">{{ classroom.name }}</div>
+                    <div class="table__cell"><p class="badge badge--docente">{{ classroom.label }}</p></div>
+                    <div class="table__cell"><p class="badge">{% if classroom.head_teacher %}{{ classroom.head_teacher }}{% else %}N/A{% endif %}</p></div>
+                    <div class="table__cell"><p class="badge">{% if classroom.created_by %}{{ classroom.created_by }}{% else %}N/A{% endif %}</p></div>
+                    <div class="table__cell table__cell--sm">
+                        {% with is_active=classroom.is_active %}
+                        <p class="badge {% if not classroom.is_active %} badge--administrador {% else %} badge--estudiante {% endif %}">{% if is_active %}Activo{% else %}Inactivo{% endif %}</p>
+                        {% endwith %}
+                    </div>
+                    <div class="table__cell"><p class="badge badge--estudiante">{{ classroom.created_at }}</p></div>
+                    <div class="table__cell">
+                        <div class="table__cell__actions">
+                            {% if user|has_perm:'editar_aula' %}
+                                <a href="{% url 'management:classrooms:classroom-update' pk=classroom.pk %}" class="table__cell__action">
+                                <i class="bi bi-pencil-square"></i>
+                                </a>
+                            {% else %}
+                                <p class="badge badge--administrador">Ninguna acción disponible</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="alerts alerts--404"> <i class="bi bi-search"></i> No hay aulas registradas.</p>
+    {% endif %}
+
+
+{% endblock content %}

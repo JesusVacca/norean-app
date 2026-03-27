@@ -1,0 +1,26 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <a href="{% if go_back %}{{ go_back }}{% else %}{% url 'management:members:teacher-profile' %}{% endif %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        Volver atrás
+    </a>
+    <div class="card card__form card__form-sm">
+        <form method="POST" enctype="multipart/form-data">
+            <h2 class="title text--center">{% if form_title %}{{ form_title }}{% else %}Perfil de docente{% endif %}</h2>
+            {% if form.instance.member.photo %}
+            <div class="form__group">
+                <img
+                        src="{{ form.instance.member.photo.url }}"
+                        alt="{{ form.instance.first_name }}"
+                        class="form__logo"
+                >
+            </div>
+            {% endif %}
+            {% csrf_token %}
+            {{ form.as_custom_form }}
+            <button type="submit" class="button button-lg">
+                Actualizar perfil
+            </button>
+        </form>
+    </div>
+{% endblock content %}

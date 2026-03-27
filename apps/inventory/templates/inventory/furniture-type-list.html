@@ -1,0 +1,61 @@
+{% extends 'panel-admin-base.html' %}
+{% load common_extras %}
+{% block content %}
+    <h2 class="title">Sección de categorías de inventario de la institución</h2>
+    <p class="subtitle">En esta sección encontrarás todo lo relacionado con la información de las categorías de inventario</p>
+    {% if user|has_perm:'inventory.add_furniture_type'%}
+    <a href="{% url 'management:inventory:furniture-type-create' %}" class="button button--add">
+        <i class="bi bi-plus"></i>
+        Crear categoría
+    </a>
+    {% endif %}
+
+    {% if furnitures_types %}
+    <div class="table__scroll card">
+        <div class="pagination">
+            <div class="pagination__text">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}. Mobiliarios {{ page_obj.paginator.count }}</div>
+            <div class="pagination__buttons">
+                <a
+                        href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_previous %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <a
+                        href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_next %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="table">
+            <div class="table__header">
+                <div class="table__row">
+                    <div class="table__cell">Tipo</div>
+                    <div class="table__cell">Sección</div>
+                    <div class="table__cell">Acciones</div>
+                </div>
+            </div>
+            <div class="table__body">
+                {% for furniture_type in furnitures_types %}
+                    <div class="table__row">
+                        <div class="table__cell">{{ furniture_type.name }}</div>
+                        <div class="table__cell">{{ furniture_type.item_type }}</div>
+                        <div class="table__cell">
+                            <div class="table__cell__actions">
+                                <a href="{% url 'management:inventory:furniture-type-update' pk=furniture_type.pk %}" class="table__cell__action">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="alerts alerts--404"> <i class="bi bi-search"></i> No hay mobiliarios registrados.</p>
+    {% endif %}
+
+{% endblock content %}

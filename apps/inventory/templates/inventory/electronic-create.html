@@ -1,0 +1,52 @@
+{% extends 'panel-admin-base.html' %}
+{% block content %}
+    <a href="{% url 'management:inventory:electronics' %}" class="button button--add">
+        <i class="bi bi-arrow-left"></i>
+        Volver atrás
+    </a>
+    <div class="card card__form card__form-sm">
+        <form method="POST">
+            <h2 class="title text--center">{% if is_updated %}Actualizar{% else %}Crear{% endif %} electrónico </h2>
+            {% csrf_token %}
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="id_category" data-required="True">Categoría</label>
+                    {{ form.category }}
+                </div>
+                <div>
+                    <label class="form__label" for="id_brand" data-required="True">Marca</label>
+                    {{ form.brand }}
+                </div>
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_quantity">Elementos a crear</label>
+                    {{ form.quantity }}
+            </div>
+            <div class="form__group form__group--column2">
+                <div>
+                    <label class="form__label" for="id_status">Estado</label>
+                    {{ form.status }}
+                </div>
+                <div>
+                    <label class="form__label" for="id_location" data-required="True">Ubicación</label>
+                    {{ form.location }}
+                </div>
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_power_supply">Tipo de alimentación</label>
+                {{ form.power_supply }}
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_observations">Observaciones</label>
+                {{ form.observations }}
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="id_specifications">Espicificaciones</label>
+                {{ form.specifications }}
+            </div>
+            <button type="submit" class="button button-lg">
+                {% if is_updated %}Actualizar{% else %}Guardar{% endif %}
+            </button>
+        </form>
+    </div>
+{% endblock content %}

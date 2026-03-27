@@ -1,0 +1,131 @@
+{% extends 'panel-admin-base.html' %}
+{% load common_extras %}
+{% block content %}
+    <h2 class="title">Sección de mobiliarios de la institución</h2>
+    <p class="subtitle">En esta sección encontrarás todo lo relacionado con la información de los mobiliarios</p>
+    {% if user|has_perm:'crear_mueble'%}
+    <a href="{% url 'management:inventory:furniture-create' %}" class="button button--add">
+        <i class="bi bi-plus"></i>
+        Crear mobiliario
+    </a>
+    {% endif %}
+    <form class="filters card">
+        <h3 class="subtitle">Filtros</h3>
+        <div class="filters__container">
+            <div class="filters__item">
+                <input
+                        type="text"
+                        placeholder="Buscar por:Tipo, responsable"
+                        class="filters__input"
+                        name="search"
+                        value={{ search }}
+                >
+            </div>
+            <div class="filters__item">
+                <select
+                        class="filters__input"
+                        title="Seleccionar el rol para poder filtrar"
+                        name="selected_classroom"
+                        onchange="this.form.submit()"
+                >
+                    <option value="">Seleccione un aula</option>
+                    {% for classroom in classrooms %}
+                        <option
+                                value="{{ classroom.id }}"
+                                {% if classroom.id == selected_classroom %}
+                                selected
+                                {% endif %}
+                        >
+                            {{ classroom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </form>
+
+
+    {% if furnitures %}
+    <div class="table__scroll card">
+        <div class="pagination">
+            <div class="pagination__text">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}. Mobiliarios {{ page_obj.paginator.count }}</div>
+            <div class="pagination__buttons">
+                <a
+                        href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_previous %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <a
+                        href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_next %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="table">
+            <div class="table__header">
+                <div class="table__row">
+                    <div class="table__cell">Tipo</div>
+                    <div class="table__cell">Ubicación</div>
+                    <div class="table__cell">Responsable</div>
+                    <div class="table__cell table__cell--lg">Estado</div>
+                    <div class="table__cell table__cell--lg">Observaciones</div>
+                    <div class="table__cell">Creado por</div>
+                    <div class="table__cell">Fecha de creación</div>
+                    <div class="table__cell">Acciones</div>
+                </div>
+            </div>
+            <div class="table__body">
+                {% for furniture in furnitures %}
+                    <div class="table__row">
+                        <div class="table__cell"><p class="badge">{{ furniture }}</p></div>
+                        <div class="table__cell"><p class="badge">{{ furniture.location.name }}</p></div>
+                        <div class="table__cell table__cell-flex-column">
+                            {% if furniture.assigned_to.count %}
+                            {% for student in furniture.assigned_to.all %}
+                                <p class="badge">
+                                    <i class="bi bi-person-fill"></i>
+                                    {{ student }}
+                                </p>
+                            {% endfor %}
+                            {% else %}
+                                <p class="badge">N/A</p>
+                            {% endif %}
+                        </div>
+                        <div class="table__cell table__cell--lg"><p class="badge badge--{{ furniture.status|slugify|lower }}">{{ furniture.status }}</p></div>
+                        <div class="table__cell table__cell--lg">
+                            <p class="badge {% if furniture.is_notes %} badge--administrador{% endif %}">{% if furniture.is_notes %}Si{% else %}No{% endif %}</p>
+                        </div>
+                        <div class="table__cell"><p class="badge">{{ furniture.created_by }}</p></div>
+                        <div class="table__cell"><p class="badge badge--estudiante">{{ furniture.created_at }}</p></div>
+                        <div class="table__cell">
+                            <div class="table__cell__actions">
+                                {% if user|has_perm:'inventory.change_furniture' %}
+                                <a href="{% url 'management:inventory:furniture-update' pk=furniture.pk %}" class="table__cell__action">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                {% endif %}
+                                <a
+                                        href="{% url 'management:inventory:furniture-qr-code' pk=furniture.pk %}"
+                                        class="table__cell__action table__cell__action--toggle"
+                                        download="{{ furniture }}"
+                                >
+                                    <i class="bi bi-qr-code"></i>
+                                </a>
+                                <a href="{% url 'management:inventory:furniture-details' pk=furniture.pk %}" class="table__cell__action">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="alerts alerts--404"> <i class="bi bi-search"></i> No hay mobiliarios registrados.</p>
+    {% endif %}
+
+{% endblock content %}

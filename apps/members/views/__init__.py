@@ -1,0 +1,2 @@
+from .member_view import MemberCreateView, MemberListView, MemberUpdateView, MemberDeleteView
+from .profile_view import StudentProfileView, TeacherProfileView, TeacherProfileUpdateView, StudentProfileUpdateView

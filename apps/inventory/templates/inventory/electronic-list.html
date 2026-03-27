@@ -1,0 +1,103 @@
+{% extends 'panel-admin-base.html' %}
+{% load common_extras %}
+{% block content %}
+    <h2 class="title">Sección de electronicos de la institución</h2>
+    <p class="subtitle">En esta sección encontrarás todo lo relacionado con la información de los electronicos</p>
+    {% if user|has_perm:'inventory.add_electronicdevice'%}
+    <a href="{% url 'management:inventory:electronic-create' %}" class="button button--add">
+        <i class="bi bi-plus"></i>
+        Crear electronico
+    </a>
+    {% endif %}
+    <form class="filters card">
+        <h3 class="subtitle">Filtros</h3>
+        <div class="filters__container">
+            <div class="filters__item">
+                <select
+                        class="filters__input"
+                        title="Seleccionar el rol para poder filtrar"
+                        name="selected_classroom"
+                        onchange="this.form.submit()"
+                >
+                    <option value="">Seleccione un aula</option>
+                    {% for classroom in classrooms %}
+                        <option
+                                value="{{ classroom.id }}"
+                                {% if classroom.id == selected_classroom %}
+                                selected
+                                {% endif %}
+                        >
+                            {{ classroom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </form>
+    {% if electronics %}
+    <div class="table__scroll card">
+        <div class="pagination">
+            <div class="pagination__text">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}. Mobiliarios {{ page_obj.paginator.count }}</div>
+            <div class="pagination__buttons">
+                <a
+                        href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_previous %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <a
+                        href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}"
+                        class="pagination__button {% if not page_obj.has_next %}pagination__button--disabled{% endif %}"
+                >
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="table">
+            <div class="table__header">
+                <div class="table__row">
+                    <div class="table__cell">Tipo</div>
+                    <div class="table__cell">Marca</div>
+                    <div class="table__cell">Ubicación</div>
+                    <div class="table__cell table__cell--lg">Estado</div>
+                    <div class="table__cell table__cell--lg">Observaciones</div>
+                    <div class="table__cell">Fecha de creación</div>
+                    <div class="table__cell">Acciones</div>
+                </div>
+            </div>
+            <div class="table__body">
+                {% for electronic in electronics %}
+                    <div class="table__row">
+                        <div class="table__cell"><p class="badge badge--docente">{{ electronic.category }}</p></div>
+                        <div class="table__cell"><p class="badge badge--estudiante">{{ electronic.brand }}</p></div>
+                        <div class="table__cell"><p class="badge badge--estudiante">{{ electronic.location.name }}</p></div>
+                        <div class="table__cell table__cell--lg"><p class="badge badge--{{ electronic.status|slugify|lower }}">{{ electronic.status }}</p> </div>
+                        <div class="table__cell table__cell--lg"><p class="badge badge--{% if not electronic.is_notes %}estudiante{% else %}administrador{% endif %}">{% if electronic.is_notes %}SI{% else %}NO{% endif %}</p></div>
+                        <div class="table__cell"><p class="badge badge--estudiante">{{ electronic.created_at }}</p></div>
+                        <div class="table__cell">
+                            <div class="table__cell__actions">
+                                {% if user|has_perm:'inventory.change_electronicdevice' %}
+                                    <a
+                                            class="table__cell__action"
+                                            href="{% url 'management:inventory:electronic-update' pk=electronic.pk %}">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                {% endif %}
+                                    <a
+                                        class="table__cell__action table__cell__action--toggle"
+                                        href="{% url 'management:inventory:electronic-qr-code' pk=electronic.pk %}"
+                                        download="{{ electronic }}">
+                                        <i class="bi bi-qr-code"></i>
+                                    </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="alerts alerts--404"> <i class="bi bi-search"></i> No hay electronicos registrados.</p>
+    {% endif %}
+
+{% endblock content %}
